@@ -52,6 +52,7 @@ echo "4) Building and deploying (this takes about 3 to 6 minutes)..."
   --service-account "$RUN_AS" \
   --env-vars-file "$ENV_FILE" \
   --no-invoker-iam-check \
+  --ingress all \
   --quiet
 
 echo ""

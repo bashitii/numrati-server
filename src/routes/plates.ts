@@ -8,6 +8,7 @@ import { currentUser, optionalAuth, requireAuth, requireVerified } from '../midd
 import { parseBody, parseParams, parseQuery } from '../middleware/validate.js'
 import { notify } from '../services/notifications.js'
 import { closeOpenRequests, PLATE_CARD_SELECT, PUBLIC_PLATE_FILTER } from '../services/plates.js'
+import { modelEstimate } from '../services/priceModel.js'
 import { computeListingRisk } from '../services/risk.js'
 import { CATEGORIES, GOVERNORATES } from '../services/estimate.js'
 import { deleteFiles, saveFile, upload } from '../services/storage.js'
@@ -189,10 +190,14 @@ platesRouter.post('/', requireAuth, requireVerified, upload.single('ownershipDoc
 
   const docPath = req.file ? await saveFile(BUCKETS.ownership, user.id, req.file) : null
 
+  // Ask the price model ourselves (the estimate sent by the browser is only a fallback)
+  const model = await modelEstimate(body.code)
+  const estimatedValue = model?.fair ?? body.estimatedValue ?? null
+
   try {
     const plate = await transaction(async (db) => {
       const risk = await computeListingRisk(
-        { sellerId: user.id, code: body.code, category: body.category, price: body.price, estimate: body.estimatedValue ?? null },
+        { sellerId: user.id, code: body.code, category: body.category, price: body.price, estimate: estimatedValue, model },
         db,
       )
       const row = await queryOne(
@@ -200,7 +205,7 @@ platesRouter.post('/', requireAuth, requireVerified, upload.single('ownershipDoc
                              owner_name, owner_national_id, ownership_doc_path, risk_score, risk_flags)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          returning id, code, status`,
-        [user.id, body.code, body.category, body.governorate, body.price, body.estimatedValue ?? null,
+        [user.id, body.code, body.category, body.governorate, body.price, estimatedValue,
          body.ownerName, body.ownerNationalId, docPath, risk.score, risk.flags],
         db,
       )
@@ -231,6 +236,10 @@ platesRouter.patch('/:id', requireAuth, async (req, res) => {
     }),
   )
 
+  // Ask the price model before the transaction, so no row stays locked while we wait for it
+  const current = await queryOne<{ code: string }>('select code from plates where id = $1 and seller_id = $2', [id, user.id])
+  const model = current ? await modelEstimate(current.code) : null
+
   const result = await transaction(async (db) => {
     const plate = await queryOne(
       'select * from plates where id = $1 and seller_id = $2 for update',
@@ -246,7 +255,7 @@ platesRouter.patch('/:id', requireAuth, async (req, res) => {
       governorate: body.governorate ?? plate.governorate,
     }
     const risk = await computeListingRisk(
-      { sellerId: user.id, code: plate.code, category: next.category, price: next.price, estimate: plate.estimated_value, excludePlateId: plate.id },
+      { sellerId: user.id, code: plate.code, category: next.category, price: next.price, estimate: plate.estimated_value, model, excludePlateId: plate.id },
       db,
     )
 

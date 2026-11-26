@@ -13,6 +13,9 @@ const schema = z.object({
   GCP_LOCATION: z.string().default('global'),
   GCP_DATASTORE_ID: z.string().default('numrati-knowledge-base_1794863661808'),
   GEMINI_MODEL: z.string().default('gemini-3.5-flash'),
+  // Numrati's trained price model API (optional). Without it, prices use the simple rules.
+  ML_API_URL: z.string().url().optional().or(z.literal('').transform(() => undefined)),
+  ML_API_KEY: z.string().optional(),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 })
 

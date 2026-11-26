@@ -132,6 +132,14 @@ Errors always come back as `{ "error": "message", "details"?: [...] }`.
 - `GET /admin/reports?status=open|new|review|closed` · `PATCH /admin/reports/:id` `{ status, note? }`
 - `GET /admin/dvld?search=&page=` · `POST /admin/dvld` `{ plates: [{ code, price }] }` · `PATCH /admin/dvld/:id` `{ price }` · `POST /admin/dvld/:id/remove`
 
+## Price model (`/estimates` and listing checks)
+
+Prices come from Numrati's trained price model, a separate Python API (the "ML for Numrit" project, `GET /estimate?plate=10-77777`). Set `ML_API_URL` in `.env` (on a laptop `http://127.0.0.1:8000`, and `ML_API_KEY` if the model API uses a key). The code is in `src/services/priceModel.ts`.
+
+- **Pricing page:** the fair price, the likely range and the reasons come from the model.
+- **New and edited listings:** the server asks the model itself. A price below half of the model's low price adds the `price_far_below_model` risk flag for the admin.
+- **If the model API is not running**, everything still works with the simple rule-based estimate.
+
 ## Sanadak assistant (`POST /api/chat`)
 
 The chat page sends `{ sessionId, question, history }` here. The server asks **Gemini on Vertex AI** (project `midyear-diorama-514913-a7`) with Sanadak's rules, and Gemini searches the **Numrati Knowledge Base** data store (Vertex AI Search) before answering. The answer is **streamed**: the reply is plain text sent in pieces while Gemini writes it, and the page shows it word by word. The code is in `src/services/sanadak.ts`, and the settings are in `src/config/env.ts`.

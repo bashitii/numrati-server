@@ -11,6 +11,13 @@ export const pool = new pg.Pool({
   connectionString: env.DATABASE_URL,
   ssl: isLocal ? undefined : { rejectUnauthorized: false },
   max: 10,
+  // close idle connections before Supabase does
+  idleTimeoutMillis: 30_000,
+})
+
+// Supabase can drop an idle connection. Without this the server crashes.
+pool.on('error', (err) => {
+  console.error('Database connection lost, it will reconnect on the next request:', err.message)
 })
 
 export type Db = pg.Pool | pg.PoolClient

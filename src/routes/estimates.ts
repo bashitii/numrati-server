@@ -23,14 +23,14 @@ estimatesRouter.get('/traits', (req, res) => {
 })
 
 // POST /api/estimates  Get a price estimate (open to guests)
-estimatesRouter.post('/', (req, res) => {
-  res.json(estimatePrice(parseBody(req, inputSchema)))
+estimatesRouter.post('/', async (req, res) => {
+  res.json(await estimatePrice(parseBody(req, inputSchema)))
 })
 
 // POST /api/estimates/saved  "Save Report" (recomputed here, never trusted from the browser)
 estimatesRouter.post('/saved', requireAuth, async (req, res) => {
   const user = currentUser(req)
-  const result = estimatePrice(parseBody(req, inputSchema))
+  const result = await estimatePrice(parseBody(req, inputSchema))
   const saved = await queryOne(
     `insert into price_estimates (user_id, code, category, governorate, traits, low, high, suggested, confidence, factors, model_version)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)

@@ -1,12 +1,13 @@
 import { type Db, pool, queryOne } from '../db/pool.js'
 import type { Category } from './estimate.js'
+import type { ModelEstimate } from './priceModel.js'
 
 /**
  * How suspicious a listing looks (0-100). Admins see the score and flags in the review queue,
  * so fake "too cheap to be true" listings stand out.
  */
 export async function computeListingRisk(
-  input: { sellerId: string; code: string; category: Category; price: number; estimate: number | null; excludePlateId?: string },
+  input: { sellerId: string; code: string; category: Category; price: number; estimate: number | null; model?: ModelEstimate | null; excludePlateId?: string },
   db: Db = pool,
 ) {
   const digits = input.code.split('-')[1]?.length ?? 0
@@ -51,7 +52,13 @@ export async function computeListingRisk(
     }
   }
 
-  if (input.estimate != null && input.price < input.estimate * 0.5) {
+  if (input.model) {
+    // The trained price model's rule: under half of the likely low price may be a fake cheap ad
+    if (input.price < input.model.low * 0.5) {
+      score += 30
+      flags.push('price_far_below_model')
+    }
+  } else if (input.estimate != null && input.price < input.estimate * 0.5) {
     score += 20
     flags.push('price_below_estimate')
   }

@@ -5,7 +5,10 @@ export const GOVERNORATES = [
 export type Category = (typeof CATEGORIES)[number]
 export type Governorate = (typeof GOVERNORATES)[number]
 
+import { modelEstimate } from './priceModel.js'
+
 export const MODEL_VERSION = 'rules-v0'
+export const ML_MODEL_VERSION = 'price-model-v1'
 
 export interface EstimateInput {
   code: string
@@ -29,10 +32,34 @@ export function detectTraits(code: string) {
 }
 
 /**
- * Rule-based price estimate (same rules as the design).
- * Swap the body for the trained model later and keep the returned shape.
+ * Price estimate. Uses Numrati's trained price model when it is running,
+ * otherwise the simple rules below (same rules as the design).
  */
-export function estimatePrice(input: EstimateInput) {
+export async function estimatePrice(input: EstimateInput) {
+  const rules = rulesEstimate(input)
+  const model = await modelEstimate(input.code)
+  if (!model) return { ...rules, source: 'rules' as const, reasons: [] as string[] }
+
+  return {
+    ...rules,
+    suggested: model.fair,
+    low: model.low,
+    high: model.high,
+    // real values from the model, not formulas: confidence comes from how many similar plates exist
+    confidence: null,
+    demand: null,
+    confidenceLevel: model.confidenceLevel,
+    similarCount: model.similarCount,
+    similarPlates: model.similarPlates,
+    priceLevel: model.priceLevel,
+    reasons: model.reasons,
+    source: 'model' as const,
+    modelVersion: ML_MODEL_VERSION,
+  }
+}
+
+/** The simple rule-based estimate (used when the price model is not available) */
+function rulesEstimate(input: EstimateInput) {
   const detected = detectTraits(input.code)
   const traits = {
     sequential: input.sequential ?? detected.sequential,
