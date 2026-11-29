@@ -8,6 +8,7 @@ import { adminRouter } from './routes/admin.js'
 import { authRouter } from './routes/auth.js'
 import { chatRouter } from './routes/chat.js'
 import { conversationsRouter } from './routes/conversations.js'
+import { escrowAdminRouter, escrowRouter } from './routes/escrow.js'
 import { estimatesRouter } from './routes/estimates.js'
 import { meRouter } from './routes/me.js'
 import { notificationsRouter } from './routes/notifications.js'
@@ -49,6 +50,8 @@ app.use('/api/purchase-requests', purchaseRequestsRouter)
 app.use('/api/verification', verificationRouter)
 app.use('/api/reports', reportsRouter)
 app.use('/api/estimates', estimatesRouter)
+app.use('/api/escrow', escrowRouter)
+app.use('/api/admin/escrow', escrowAdminRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/chat', chatRouter)
 

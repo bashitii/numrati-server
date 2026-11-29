@@ -118,6 +118,13 @@ Errors always come back as `{ "error": "message", "details"?: [...] }`.
 - `GET /conversations` · `GET /conversations/:id/messages?after=<lastId>` (poll for new messages) · `POST /conversations/:id/messages` `{ body }` · `POST /conversations/:id/read`
 - `GET /purchase-requests?as=seller|buyer` · `POST /purchase-requests/:id/accept|decline` (seller) · `POST /purchase-requests/:id/cancel` (buyer)
 - `GET /verification` · `POST /verification`: multipart `idFront`, `idBack`, `selfie`
+
+**Escrow ("Buy safely")** 🔒
+The buyer pays through Numrati and the money is held until the plate is transferred at DVLD. Phase 1 is a simulation (no real money) and an admin confirms the transfer by hand; phase 2 would confirm it through Sanad / DVLD. Payments still held after 7 days are refunded automatically. Numrati keeps a 2% fee from the seller.
+- ✅ `POST /escrow` `{ plateId, paymentMethod: card|cliq }` → `{ id }` (status `held`)
+- `GET /escrow?as=buyer|seller` · `GET /escrow/:id` · `GET /escrow/plate/:plateId` → `{ reserved, mine, escrowId }`
+- `POST /escrow/:id/document`: multipart `document` (+ `note`), buyer or seller → status `under_review`
+- 👑 `GET /admin/escrow?status=open|held|under_review|released|refunded|all` · `POST /admin/escrow/:id/release|refund` `{ note? }`
 - `POST /reports` `{ plateId? | reportedUserId?, reason, details? }` · `GET /reports/mine`
 
 **Price estimates**
