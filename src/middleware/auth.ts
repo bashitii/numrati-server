@@ -35,14 +35,21 @@ async function loadUser(req: Request) {
   // this happens locally with a cached public key, so no network call per request.
   // Bans are enforced below through profiles.banned_at.
   const { data, error } = await supabaseAdmin.auth.getClaims(token)
-  if (error || !data?.claims?.sub) throw unauthorized('Your session has expired, please sign in again')
+  const claims = data?.claims
+  if (error || !claims?.sub) throw unauthorized('Your session has expired, please sign in again')
 
-  const profile = await queryOne<Omit<AuthUser, 'email'>>(
-    `select ${PROFILE_COLUMNS} from profiles p where p.id = $1`,
-    [data.claims.sub],
+  // The same query also checks that the token's login session still exists: logging out deletes
+  // it, so an old token stops working straight away instead of when it expires (up to 1 hour).
+  const profile = await queryOne<Omit<AuthUser, 'email'> & { sessionActive: boolean }>(
+    `select ${PROFILE_COLUMNS},
+            exists (select 1 from auth.sessions s where s.id = $2::uuid and s.user_id = p.id) as "sessionActive"
+     from profiles p where p.id = $1`,
+    [claims.sub, claims.session_id ?? null],
   )
   if (!profile) throw unauthorized('Account profile not found')
-  return { ...profile, email: String(data.claims.email ?? '') }
+  if (!profile.sessionActive) throw unauthorized('Your session has ended, please sign in again')
+  const { sessionActive: _, ...user } = profile
+  return { ...user, email: String(claims.email ?? '') }
 }
 
 /** Signed-in, non-banned users only */

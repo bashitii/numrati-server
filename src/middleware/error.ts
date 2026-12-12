@@ -19,6 +19,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(400).json({ error: 'Request body is not valid JSON' })
     return
   }
+  // A JSON body over the 100 KB limit set in app.ts
+  if (err?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request is too large' })
+    return
+  }
   // Postgres constraint errors that can slip past our own checks (e.g. two requests at the same moment)
   if (err?.code === '23505') {
     res.status(409).json({ error: 'This already exists' })

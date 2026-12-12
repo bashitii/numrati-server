@@ -128,7 +128,9 @@ authRouter.post('/forgot-password', async (req, res) => {
 // POST /api/auth/logout
 authRouter.post('/logout', requireAuth, async (req, res) => {
   const token = req.headers.authorization!.slice(7)
-  await supabaseAdmin.auth.admin.signOut(token)
+  // "local" ends only this device's session; the user stays signed in on their other devices.
+  // The session is deleted, so this token is refused on the next request (see middleware/auth.ts).
+  await supabaseAdmin.auth.admin.signOut(token, 'local')
   res.json({ ok: true })
 })
 
