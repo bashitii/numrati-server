@@ -7,7 +7,7 @@ import { BUCKETS } from '../lib/supabase.js'
 import { currentUser, optionalAuth, requireAuth, requireVerified } from '../middleware/auth.js'
 import { parseBody, parseParams, parseQuery } from '../middleware/validate.js'
 import { notify } from '../services/notifications.js'
-import { closeOpenRequests, PLATE_CARD_SELECT, PUBLIC_PLATE_FILTER, blockIfOnHold } from '../services/plates.js'
+import { closeOpenRequests, PLATE_CARD_SELECT, PUBLIC_PLATE_FILTER } from '../services/plates.js'
 import { modelEstimate } from '../services/priceModel.js'
 import { computeListingRisk } from '../services/risk.js'
 import { CATEGORIES, GOVERNORATES } from '../services/estimate.js'
@@ -247,7 +247,6 @@ platesRouter.patch('/:id', requireAuth, async (req, res) => {
       db,
     )
     if (!plate) throw notFound('Listing not found')
-    await blockIfOnHold(id, db)
     if (!['pending', 'active', 'rejected'].includes(plate.status)) throw badRequest('This listing can no longer be edited')
 
     const next = {
@@ -318,7 +317,6 @@ platesRouter.post('/:id/sold', requireAuth, async (req, res) => {
       db,
     )
     if (!updated.length) throw notFound('Only your live listings can be marked as sold')
-    await blockIfOnHold(id, db)
     await closeOpenRequests(id, 'sold', db)
   })
   res.json({ ok: true })
@@ -336,7 +334,6 @@ platesRouter.delete('/:id', requireAuth, async (req, res) => {
       db,
     )
     if (!updated.length) throw notFound('Listing not found')
-    await blockIfOnHold(id, db)
     await closeOpenRequests(id, 'closed', db)
   })
   res.json({ ok: true })

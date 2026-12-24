@@ -1,4 +1,3 @@
-import { conflict } from '../lib/errors.js'
 import { type Db, pool, query } from '../db/pool.js'
 
 /**
@@ -39,10 +38,4 @@ export async function closeOpenRequests(plateId: string, reason: 'sold' | 'close
     [plateId, reason === 'sold' ? 'declined' : 'cancelled'],
     db,
   )
-}
-
-/** A seller can't change a plate while a buyer's money is on hold */
-export async function blockIfOnHold(plateId: string, db: Db = pool) {
-  const rows = await query(`select 1 from escrow_payments where plate_id = $1 and status in ('held', 'under_review')`, [plateId], db)
-  if (rows.length) throw conflict("You can't change this plate, a buyer already paid")
 }
