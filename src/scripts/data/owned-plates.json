@@ -1,0 +1,602 @@
+[
+ {
+  "n": 101,
+  "seller": 7,
+  "code": "11-74",
+  "category": "exclusive",
+  "governorate": "amman",
+  "price": 120000,
+  "ageDays": 2,
+  "extraViews": 40
+ },
+ {
+  "n": 102,
+  "seller": 8,
+  "code": "28-29",
+  "category": "exclusive",
+  "governorate": "irbid",
+  "price": 115000,
+  "ageDays": 19,
+  "extraViews": 137
+ },
+ {
+  "n": 103,
+  "seller": 9,
+  "code": "1-955",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 24000,
+  "ageDays": 36,
+  "extraViews": 234
+ },
+ {
+  "n": 104,
+  "seller": 9,
+  "code": "13-140",
+  "category": "special",
+  "governorate": "amman",
+  "price": 22000,
+  "ageDays": 15,
+  "extraViews": 331
+ },
+ {
+  "n": 105,
+  "seller": 8,
+  "code": "19-123",
+  "category": "sequential",
+  "governorate": "amman",
+  "price": 21000,
+  "ageDays": 32,
+  "extraViews": 68
+ },
+ {
+  "n": 106,
+  "seller": 7,
+  "code": "1-775",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 19200,
+  "ageDays": 11,
+  "extraViews": 165
+ },
+ {
+  "n": 107,
+  "seller": 7,
+  "code": "1-2345",
+  "category": "sequential",
+  "governorate": "amman",
+  "price": 19000,
+  "ageDays": 28,
+  "extraViews": 262
+ },
+ {
+  "n": 108,
+  "seller": 8,
+  "code": "44-98765",
+  "category": "sequential",
+  "governorate": "amman",
+  "price": 19000,
+  "ageDays": 7,
+  "extraViews": 359
+ },
+ {
+  "n": 109,
+  "seller": 9,
+  "code": "11-654",
+  "category": "sequential",
+  "governorate": "amman",
+  "price": 17000,
+  "ageDays": 24,
+  "extraViews": 96
+ },
+ {
+  "n": 110,
+  "seller": 9,
+  "code": "66-676",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 16500,
+  "ageDays": 3,
+  "extraViews": 193
+ },
+ {
+  "n": 111,
+  "seller": 8,
+  "code": "20-962",
+  "category": "special",
+  "governorate": "amman",
+  "price": 15000,
+  "ageDays": 20,
+  "extraViews": 290
+ },
+ {
+  "n": 112,
+  "seller": 7,
+  "code": "19-974",
+  "category": "special",
+  "governorate": "amman",
+  "price": 14999,
+  "ageDays": 37,
+  "extraViews": 387
+ },
+ {
+  "n": 113,
+  "seller": 7,
+  "code": "32-112",
+  "category": "repeated",
+  "governorate": "irbid",
+  "price": 14750,
+  "ageDays": 16,
+  "extraViews": 124
+ },
+ {
+  "n": 114,
+  "seller": 8,
+  "code": "26-616",
+  "category": "repeated",
+  "governorate": "irbid",
+  "price": 14000,
+  "ageDays": 33,
+  "extraViews": 221
+ },
+ {
+  "n": 115,
+  "seller": 9,
+  "code": "44-484",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 13999,
+  "ageDays": 12,
+  "extraViews": 318
+ },
+ {
+  "n": 116,
+  "seller": 9,
+  "code": "19-717",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 13000,
+  "ageDays": 29,
+  "extraViews": 55
+ },
+ {
+  "n": 117,
+  "seller": 8,
+  "code": "21-214",
+  "category": "special",
+  "governorate": "amman",
+  "price": 12000,
+  "ageDays": 8,
+  "extraViews": 152
+ },
+ {
+  "n": 118,
+  "seller": 7,
+  "code": "27-120",
+  "category": "special",
+  "governorate": "amman",
+  "price": 12000,
+  "ageDays": 25,
+  "extraViews": 249
+ },
+ {
+  "n": 119,
+  "seller": 7,
+  "code": "12-160",
+  "category": "special",
+  "governorate": "amman",
+  "price": 11900,
+  "ageDays": 4,
+  "extraViews": 346
+ },
+ {
+  "n": 120,
+  "seller": 8,
+  "code": "88-687",
+  "category": "special",
+  "governorate": "amman",
+  "price": 11500,
+  "ageDays": 21,
+  "extraViews": 83
+ },
+ {
+  "n": 121,
+  "seller": 9,
+  "code": "88-8918",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 10000,
+  "ageDays": 38,
+  "extraViews": 180
+ },
+ {
+  "n": 122,
+  "seller": 9,
+  "code": "10-20773",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 10000,
+  "ageDays": 17,
+  "extraViews": 277
+ },
+ {
+  "n": 123,
+  "seller": 8,
+  "code": "66-6366",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 7000,
+  "ageDays": 34,
+  "extraViews": 374
+ },
+ {
+  "n": 124,
+  "seller": 7,
+  "code": "25-2323",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 6300,
+  "ageDays": 13,
+  "extraViews": 111
+ },
+ {
+  "n": 125,
+  "seller": 7,
+  "code": "43-4321",
+  "category": "sequential",
+  "governorate": "amman",
+  "price": 6000,
+  "ageDays": 30,
+  "extraViews": 208
+ },
+ {
+  "n": 126,
+  "seller": 8,
+  "code": "31-11133",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 5800,
+  "ageDays": 9,
+  "extraViews": 305
+ },
+ {
+  "n": 127,
+  "seller": 9,
+  "code": "1-2435",
+  "category": "regular",
+  "governorate": "irbid",
+  "price": 5000,
+  "ageDays": 26,
+  "extraViews": 42
+ },
+ {
+  "n": 128,
+  "seller": 9,
+  "code": "20-44200",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 5000,
+  "ageDays": 5,
+  "extraViews": 139
+ },
+ {
+  "n": 129,
+  "seller": 8,
+  "code": "10-4248",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 4200,
+  "ageDays": 22,
+  "extraViews": 236
+ },
+ {
+  "n": 130,
+  "seller": 7,
+  "code": "1-7061",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 4000,
+  "ageDays": 39,
+  "extraViews": 333
+ },
+ {
+  "n": 131,
+  "seller": 7,
+  "code": "12-36666",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 3800,
+  "ageDays": 18,
+  "extraViews": 70
+ },
+ {
+  "n": 132,
+  "seller": 8,
+  "code": "88-8872",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 3500,
+  "ageDays": 35,
+  "extraViews": 167
+ },
+ {
+  "n": 133,
+  "seller": 9,
+  "code": "1-6810",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 3250,
+  "ageDays": 14,
+  "extraViews": 264
+ },
+ {
+  "n": 134,
+  "seller": 9,
+  "code": "28-7071",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 3000,
+  "ageDays": 31,
+  "extraViews": 361
+ },
+ {
+  "n": 135,
+  "seller": 8,
+  "code": "17-77709",
+  "category": "regular",
+  "governorate": "balqa",
+  "price": 3000,
+  "ageDays": 10,
+  "extraViews": 98
+ },
+ {
+  "n": 136,
+  "seller": 7,
+  "code": "1-45678",
+  "category": "sequential",
+  "governorate": "amman",
+  "price": 2900,
+  "ageDays": 27,
+  "extraViews": 195
+ },
+ {
+  "n": 137,
+  "seller": 7,
+  "code": "77-6554",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 2850,
+  "ageDays": 6,
+  "extraViews": 292
+ },
+ {
+  "n": 138,
+  "seller": 8,
+  "code": "42-1094",
+  "category": "regular",
+  "governorate": "irbid",
+  "price": 2500,
+  "ageDays": 23,
+  "extraViews": 389
+ },
+ {
+  "n": 139,
+  "seller": 9,
+  "code": "15-5414",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 2500,
+  "ageDays": 2,
+  "extraViews": 126
+ },
+ {
+  "n": 140,
+  "seller": 9,
+  "code": "13-66766",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 2500,
+  "ageDays": 19,
+  "extraViews": 223
+ },
+ {
+  "n": 141,
+  "seller": 8,
+  "code": "41-11441",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 2500,
+  "ageDays": 36,
+  "extraViews": 320
+ },
+ {
+  "n": 142,
+  "seller": 7,
+  "code": "47-8055",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 2350,
+  "ageDays": 15,
+  "extraViews": 57
+ },
+ {
+  "n": 143,
+  "seller": 7,
+  "code": "11-7987",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 2000,
+  "ageDays": 32,
+  "extraViews": 154
+ },
+ {
+  "n": 144,
+  "seller": 8,
+  "code": "10-58526",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 2000,
+  "ageDays": 11,
+  "extraViews": 251
+ },
+ {
+  "n": 145,
+  "seller": 9,
+  "code": "10-54454",
+  "category": "repeated",
+  "governorate": "amman",
+  "price": 2000,
+  "ageDays": 28,
+  "extraViews": 348
+ },
+ {
+  "n": 146,
+  "seller": 9,
+  "code": "17-1447",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 1800,
+  "ageDays": 7,
+  "extraViews": 85
+ },
+ {
+  "n": 147,
+  "seller": 8,
+  "code": "10-37575",
+  "category": "regular",
+  "governorate": "irbid",
+  "price": 1700,
+  "ageDays": 24,
+  "extraViews": 182
+ },
+ {
+  "n": 148,
+  "seller": 7,
+  "code": "11-2582",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 1650,
+  "ageDays": 3,
+  "extraViews": 279
+ },
+ {
+  "n": 149,
+  "seller": 7,
+  "code": "17-7074",
+  "category": "regular",
+  "governorate": "irbid",
+  "price": 1500,
+  "ageDays": 20,
+  "extraViews": 376
+ },
+ {
+  "n": 150,
+  "seller": 8,
+  "code": "22-6445",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 1250,
+  "ageDays": 37,
+  "extraViews": 113
+ },
+ {
+  "n": 151,
+  "seller": 9,
+  "code": "11-20206",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 1250,
+  "ageDays": 16,
+  "extraViews": 210
+ },
+ {
+  "n": 152,
+  "seller": 9,
+  "code": "44-94567",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 1200,
+  "ageDays": 33,
+  "extraViews": 307
+ },
+ {
+  "n": 153,
+  "seller": 8,
+  "code": "15-88865",
+  "category": "regular",
+  "governorate": "karak",
+  "price": 1000,
+  "ageDays": 12,
+  "extraViews": 44
+ },
+ {
+  "n": 154,
+  "seller": 7,
+  "code": "42-3014",
+  "category": "regular",
+  "governorate": "karak",
+  "price": 900,
+  "ageDays": 29,
+  "extraViews": 141
+ },
+ {
+  "n": 155,
+  "seller": 7,
+  "code": "19-17179",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 900,
+  "ageDays": 8,
+  "extraViews": 238
+ },
+ {
+  "n": 156,
+  "seller": 8,
+  "code": "22-27774",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 700,
+  "ageDays": 25,
+  "extraViews": 335
+ },
+ {
+  "n": 157,
+  "seller": 9,
+  "code": "48-24925",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 600,
+  "ageDays": 4,
+  "extraViews": 72
+ },
+ {
+  "n": 158,
+  "seller": 9,
+  "code": "36-35030",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 500,
+  "ageDays": 21,
+  "extraViews": 169
+ },
+ {
+  "n": 159,
+  "seller": 8,
+  "code": "20-52070",
+  "category": "regular",
+  "governorate": "zarqa",
+  "price": 400,
+  "ageDays": 38,
+  "extraViews": 266
+ },
+ {
+  "n": 160,
+  "seller": 7,
+  "code": "12-55433",
+  "category": "regular",
+  "governorate": "amman",
+  "price": 325,
+  "ageDays": 17,
+  "extraViews": 363
+ }
+]

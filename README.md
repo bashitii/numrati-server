@@ -41,9 +41,9 @@ supabase/migrations/  database schema (tables only, no SQL functions)
    ```bash
    npm run seed
    ```
-   Demo logins use the password `Numrati2026`: `admin@`, `mohammad@`, `khaled@`, `ahmad@`, `reem@`, `nour@` (all `@numrati.test`).
+   Demo logins use the password `Numrati2026`: `admin@`, `mohammad@`, `khaled@`, `ahmad@`, `reem@`, `nour@`, `laith@`, `sara@`, `yazan@`, `dana@`, `omar@` (all `@numrati.test`).
 
-   To put the demo back to a clean state (for example right before a presentation), run `npm run reset-demo`. It deletes only the six demo accounts, everything they created and their uploaded files, then seeds again. Real accounts and DVLD plates are not touched.
+   To put the demo back to a clean state (for example right before a presentation), run `npm run reset-demo`. It deletes only the demo accounts, everything they created and their uploaded files, then seeds again. Real accounts and DVLD plates are not touched.
 
 ### Two kinds of listings
 

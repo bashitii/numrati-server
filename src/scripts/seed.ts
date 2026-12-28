@@ -9,6 +9,11 @@
  *   ahmad@numrati.test     Verified seller
  *   reem@numrati.test      ID verification waiting for admin review
  *   nour@numrati.test      New buyer, not verified yet
+ *   laith@numrati.test     Verified seller, 20 plates
+ *   sara@numrati.test      Verified seller, 20 plates
+ *   yazan@numrati.test     Verified seller, 20 plates
+ *   dana@numrati.test      ID verification waiting for admin review
+ *   omar@numrati.test      ID rejected by the admin
  *
  * Two kinds of listings:
  *   - 200 DVLD plates (data/dvld-plates.json): numbers DVLD still sells, with their official DVLD prices,
@@ -16,6 +21,8 @@
  *     They belong to the DVLD account (nobody signs in to it) and are kept by `npm run reset-demo`.
  *   - Owned plates: plates people own and resell, listed by the demo sellers. These carry the demo story
  *     (chats, a purchase request, reports and a suspicious listing for the admin queue).
+ *     60 more (data/owned-plates.json) are sample listings based on public ads: real numbers, asking prices
+ *     and cities from numrati_plate_prices.xlsx. The demo sellers are made up, not the real owners.
  */
 import { readFileSync } from 'node:fs'
 import { pool, query, transaction } from '../db/pool.js'
@@ -23,7 +30,7 @@ import { supabaseAdmin } from '../lib/supabase.js'
 import { DVLD_ACCOUNT_ID, ensureDvldAccount } from '../services/dvld.js'
 
 const PASSWORD = 'Numrati2026'
-const U = (n: number) => `00000000-0000-4000-a000-00000000000${n}`
+const U = (n: number) => `00000000-0000-4000-a000-${String(n).padStart(12, '0')}`
 const P = (n: number) => `00000000-0000-4000-b000-${String(n).padStart(12, '0')}` // DVLD plates
 const O = (n: number) => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}` // owned plates
 const C = (n: number) => `00000000-0000-4000-c000-00000000000${n}`
@@ -35,6 +42,11 @@ const users = [
   { id: U(4), email: 'ahmad@numrati.test', name: 'أحمد المصري', phone: '+962771234567', role: 'seller', status: 'verified', ageDays: 120 },
   { id: U(5), email: 'reem@numrati.test', name: 'ريم الحسن', phone: '+962795550142', role: 'buyer', status: 'pending', ageDays: 3 },
   { id: U(6), email: 'nour@numrati.test', name: 'نور سالم', phone: '+962795550110', role: 'buyer', status: 'unverified', ageDays: 1 },
+  { id: U(7), email: 'laith@numrati.test', name: 'ليث الحديد', phone: '+962790000007', role: 'seller', status: 'verified', ageDays: 95 },
+  { id: U(8), email: 'sara@numrati.test', name: 'سارة النمري', phone: '+962780000008', role: 'seller', status: 'verified', ageDays: 70 },
+  { id: U(9), email: 'yazan@numrati.test', name: 'يزن الخطيب', phone: '+962770000009', role: 'seller', status: 'verified', ageDays: 55 },
+  { id: U(10), email: 'dana@numrati.test', name: 'دانا القيسي', phone: '+962790000010', role: 'buyer', status: 'pending', ageDays: 2 },
+  { id: U(11), email: 'omar@numrati.test', name: 'عمر الزعبي', phone: '+962790000011', role: 'buyer', status: 'rejected', ageDays: 4 },
 ]
 
 interface SeedPlate {
@@ -46,8 +58,8 @@ interface SeedPlate {
   governorate: string
   /** asking price (DVLD plates: the official DVLD price) */
   price: number
-  /** market value (DVLD plates: the same official price) */
-  marketValue: number
+  /** market value (DVLD plates: the same official price; null when it isn't known) */
+  marketValue: number | null
   status: 'active' | 'sold' | 'pending'
   featured: boolean
   ageDays: number
@@ -86,7 +98,17 @@ const ownedPlates: SeedPlate[] = ownedRows.map(([n, seller, code, category, gove
   id: O(n), sellerId: U(seller), ownership: 'owned', code, category, governorate, price, marketValue, status, featured, ageDays, soldDaysAgo, extraViews,
   previousPrice: previousPrice ?? undefined, risky: n === 11,
 }))
-const plates = [...dvldPlates, ...ownedPlates]
+
+// More owned plates, split between Laith, Sara and Yazan. Only asking prices are known, so no market value.
+const adPlates: SeedPlate[] = (
+  JSON.parse(readFileSync(new URL('./data/owned-plates.json', import.meta.url), 'utf8')) as {
+    n: number; seller: number; code: string; category: string; governorate: string; price: number; ageDays: number; extraViews: number
+  }[]
+).map((p) => ({
+  id: O(p.n), sellerId: U(p.seller), ownership: 'owned', code: p.code, category: p.category, governorate: p.governorate,
+  price: p.price, marketValue: null, status: 'active', featured: false, ageDays: p.ageDays, soldDaysAgo: null, extraViews: p.extraViews,
+}))
+const plates = [...dvldPlates, ...ownedPlates, ...adPlates]
 const owned = (n: number) => ownedPlates[n - 1]
 
 // Plates with a part in the demo story
@@ -133,6 +155,21 @@ async function seedDatabase() {
       [U(5)],
       db,
     )
+    await query(
+      `insert into verification_requests (user_id, id_front_path, id_back_path, selfie_path, created_at)
+       select $1::uuid, $1::text || '/id-front.jpg', $1::text || '/id-back.jpg', $1::text || '/selfie.jpg', now() - interval '5 hours'
+       where not exists (select 1 from verification_requests where user_id = $1::uuid)`,
+      [U(10)],
+      db,
+    )
+    await query(
+      `insert into verification_requests (user_id, id_front_path, id_back_path, selfie_path, status, admin_note, reviewed_by, reviewed_at, created_at)
+       select $1::uuid, $1::text || '/id-front.jpg', $1::text || '/id-back.jpg', $1::text || '/selfie.jpg',
+              'rejected', $2, $3::uuid, now() - interval '2 days', now() - interval '3 days'
+       where not exists (select 1 from verification_requests where user_id = $1::uuid)`,
+      [U(11), 'صورة الهوية غير واضحة، يرجى إعادة تصويرها بإضاءة أفضل.', U(1)],
+      db,
+    )
 
     for (const p of plates) {
       const dvld = p.ownership === 'dvld'
@@ -167,7 +204,11 @@ async function seedDatabase() {
       )
     }
 
-    const favorites = [[2, 2], [2, 4], [2, 5], [3, 1], [3, 3], [4, 1], [4, 7], [6, 1]]
+    // Only the demo's own chat and reports count, so other accounts' activity never stops the story from being rebuilt
+    const hasMessages = (await query('select 1 from messages where conversation_id = $1 limit 1', [C(1)], db)).length > 0
+    const hasReports = (await query('select 1 from reports where reporter_id = $1 limit 1', [U(3)], db)).length > 0
+
+    const favorites = hasMessages ? [] : [[2, 2], [2, 4], [2, 5], [3, 1], [3, 3], [4, 1], [4, 7], [6, 1]]
     for (const [user, plate] of favorites) {
       await query('insert into favorites (user_id, plate_id) values ($1, $2) on conflict do nothing', [U(user), O(plate)], db)
     }
@@ -179,10 +220,10 @@ async function seedDatabase() {
        select p.id, v.id, current_date - d
        from plates p
        cross join generate_series(0, 29) as d
-       join profiles v on v.id <> p.seller_id
+       join profiles v on v.id <> p.seller_id and v.id = any($1::uuid[])
        where p.status = 'active' and (abs(hashtext(p.id::text || v.id::text || d::text)) % 3) = 0
        on conflict do nothing`,
-      [],
+      [[1, 2, 3, 4, 5, 6].map(U)],
       db,
     )
     // Plus the views from visitors who weren't signed in
@@ -203,7 +244,6 @@ async function seedDatabase() {
       [C(1), chatPlate.id, U(3), U(2), C(2), otherChatPlate.id, U(4)],
       db,
     )
-    const hasMessages = (await query('select 1 from messages limit 1', [], db)).length > 0
     if (!hasMessages) {
       const messages: [string, string, string, string][] = [
         [C(1), U(3), `السلام عليكم، هل اللوحة ${chatPlate.code} لا تزال متاحة؟`, '100 minutes'],
@@ -240,7 +280,6 @@ async function seedDatabase() {
     }
 
     // Reports, notifications and admin history
-    const hasReports = (await query('select 1 from reports limit 1', [], db)).length > 0
     if (!hasReports) {
       await query(
         `insert into reports (reporter_id, plate_id, reported_user_id, reason, details, status, created_at) values
@@ -249,7 +288,7 @@ async function seedDatabase() {
            ($3, $6, $7, 'duplicate', $10, 'review', now() - interval '4 hours'),
            ($5, $8, $1, 'incorrect_details', $11, 'closed', now() - interval '1 day')`,
         [U(3), suspiciousPlate.id, U(4), U(5), U(6), chatPlate.id, U(2), reportedPlate.id,
-         `Plate ${suspiciousPlate.code} is listed for ${jd(suspiciousPlate.price)} JD, far below its market value of ${jd(suspiciousPlate.marketValue)} JD`,
+         `Plate ${suspiciousPlate.code} is listed for ${jd(suspiciousPlate.price)} JD, far below its market value of ${jd(suspiciousPlate.marketValue!)} JD`,
          `I saw the same plate ${chatPlate.code} posted on another site`,
          `The governorate for plate ${reportedPlate.code} looks wrong`],
         db,

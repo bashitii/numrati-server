@@ -1,6 +1,6 @@
 /**
  * Puts the demo back to a clean state:  npm run reset-demo
- * Removes ONLY the six @numrati.test demo accounts, everything they created (listings, chats,
+ * Removes ONLY the @numrati.test demo accounts, everything they created (listings, chats,
  * requests, reports, notifications) and their uploaded files. Real accounts are not touched.
  * `npm run reset-demo` then runs the seed again.
  */
