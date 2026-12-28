@@ -11,3 +11,7 @@ supabase/.branches
 
 # Old version (business logic in SQL functions), kept locally only
 archive/
+
+# Python
+__pycache__/
+.venv/

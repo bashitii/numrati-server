@@ -141,7 +141,7 @@ The buyer pays through Numrati and the money is held until the plate is transfer
 
 ## Price model (`/estimates` and listing checks)
 
-Prices come from Numrati's trained price model, a separate Python API (the "ML for Numrit" project, `GET /estimate?plate=10-77777`). Set `ML_API_URL` in `.env` (on a laptop `http://127.0.0.1:8000`, and `ML_API_KEY` if the model API uses a key). The code is in `src/services/priceModel.ts`.
+Prices come from Numrati's trained price model, a separate Python API (in the `ml` folder, see `ml/README.md`; `GET /estimate?plate=10-77777`). Set `ML_API_URL` in `.env` (on a laptop `http://127.0.0.1:8000`, and `ML_API_KEY` if the model API uses a key). The code is in `src/services/priceModel.ts`.
 
 - **Pricing page:** the fair price, the likely range and the reasons come from the model.
 - **New and edited listings:** the server asks the model itself. A price below half of the model's low price adds the `price_far_below_model` risk flag for the admin.

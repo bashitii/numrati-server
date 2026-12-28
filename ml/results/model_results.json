@@ -1,0 +1,113 @@
+{
+  "best_model": "Random forest",
+  "cv_training_part": {
+    "Baseline: median by digit count": {
+      "MAE_JOD": 2371,
+      "median_error_pct": 0.0,
+      "within_20pct": 54.4,
+      "within_50pct": 73.9
+    },
+    "Baseline: median by tier": {
+      "MAE_JOD": 2306,
+      "median_error_pct": 5.0,
+      "within_20pct": 58.6,
+      "within_50pct": 73.3
+    },
+    "Baseline: median by digits + unique digits": {
+      "MAE_JOD": 2035,
+      "median_error_pct": 0.0,
+      "within_20pct": 63.1,
+      "within_50pct": 80.5
+    },
+    "Linear regression (Ridge)": {
+      "MAE_JOD": 2894,
+      "median_error_pct": 24.2,
+      "within_20pct": 39.8,
+      "within_50pct": 72.6
+    },
+    "Random forest": {
+      "MAE_JOD": 1143,
+      "median_error_pct": 1.2,
+      "within_20pct": 83.5,
+      "within_50pct": 93.7
+    },
+    "Gradient boosting": {
+      "MAE_JOD": 1312,
+      "median_error_pct": 4.3,
+      "within_20pct": 82.6,
+      "within_50pct": 93.7
+    }
+  },
+  "test_heldout": {
+    "all test plates": {
+      "MAE_JOD": 1103,
+      "median_error_pct": 1.0,
+      "within_20pct": 84.4,
+      "within_50pct": 94.2
+    },
+    "2-digit plates (n=187)": {
+      "MAE_JOD": 5997,
+      "median_error_pct": 6.6,
+      "within_20pct": 91.4,
+      "within_50pct": 100.0
+    },
+    "3-digit plates (n=252)": {
+      "MAE_JOD": 220,
+      "median_error_pct": 0.0,
+      "within_20pct": 98.0,
+      "within_50pct": 99.6
+    },
+    "4-digit plates (n=495)": {
+      "MAE_JOD": 327,
+      "median_error_pct": 0.3,
+      "within_20pct": 81.6,
+      "within_50pct": 93.3
+    },
+    "5-digit plates (n=454)": {
+      "MAE_JOD": 422,
+      "median_error_pct": 3.3,
+      "within_20pct": 76.9,
+      "within_50pct": 89.9
+    },
+    "plates seen on OpenSooq (n=110)": {
+      "MAE_JOD": 1822,
+      "median_error_pct": 25.8,
+      "within_20pct": 35.5,
+      "within_50pct": 76.4
+    }
+  },
+  "range_20_80_coverage_pct": 92.4,
+  "range_log_band": {
+    "2": [
+      -0.3692470806612494,
+      0.48496891090892735
+    ],
+    "3": [
+      -0.3692470806612494,
+      0.48496891090892735
+    ],
+    "4": [
+      -0.3692470806612494,
+      0.48496891090892735
+    ],
+    "5": [
+      -0.3692470806612494,
+      0.48496891090892735
+    ]
+  },
+  "top_features": {
+    "tier_level": 0.881,
+    "n_zeros": 0.031,
+    "plate_code": 0.03,
+    "longest_same_run": 0.013,
+    "first_digit": 0.006,
+    "repeat_count": 0.006,
+    "digit_count": 0.006,
+    "last_digit": 0.005,
+    "code_in_number": 0.005,
+    "is_birth_year": 0.005
+  },
+  "rows": 6937,
+  "train_rows": 5549,
+  "test_rows": 1388
+}
