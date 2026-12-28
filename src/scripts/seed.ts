@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs'
 import { pool, query, transaction } from '../db/pool.js'
 import { supabaseAdmin } from '../lib/supabase.js'
 import { DVLD_ACCOUNT_ID, ensureDvldAccount } from '../services/dvld.js'
+import { updateMarketValues } from '../services/marketValue.js'
 
 const PASSWORD = 'Numrati2026'
 const U = (n: number) => `00000000-0000-4000-a000-${String(n).padStart(12, '0')}`
@@ -58,7 +59,7 @@ interface SeedPlate {
   governorate: string
   /** asking price (DVLD plates: the official DVLD price) */
   price: number
-  /** market value (DVLD plates: the same official price; null when it isn't known) */
+  /** market value (DVLD plates: the same official price, owned plates: filled in by the price model) */
   marketValue: number | null
   status: 'active' | 'sold' | 'pending'
   featured: boolean
@@ -66,7 +67,6 @@ interface SeedPlate {
   soldDaysAgo: number | null
   extraViews: number
   previousPrice?: number
-  risky?: boolean
 }
 
 // DVLD plates: official prices from the spreadsheet
@@ -80,26 +80,26 @@ const dvldPlates: SeedPlate[] = (
 }))
 
 // Owned plates: listed by the demo sellers, used by the demo story
-// [n, seller, code, category, governorate, price, market value, status, featured, ageDays, soldDaysAgo, extra views, price a few days ago]
-const ownedRows: [number, number, string, string, string, number, number, SeedPlate['status'], boolean, number, number | null, number, number | null][] = [
-  [1, 2, '1-9252', 'special', 'amman', 85000, 88000, 'active', true, 21, null, 1150, 80800],
-  [2, 3, '33-441', 'exclusive', 'irbid', 15000, 15800, 'active', false, 10, null, 215, null],
-  [3, 2, '80-4000', 'special', 'amman', 9500, 10200, 'active', false, 12, null, 430, 9550],
-  [4, 3, '11-318', 'repeated', 'zarqa', 22000, 21000, 'active', false, 2, null, 760, 20300],
-  [5, 4, '11-98881', 'special', 'aqaba', 11200, 11500, 'active', false, 14, null, 420, null],
-  [6, 4, '15-51552', 'repeated', 'balqa', 14000, 13200, 'active', false, 16, null, 650, null],
-  [7, 2, '20-12345', 'sequential', 'amman', 18000, 19000, 'active', false, 18, null, 490, null],
-  [8, 3, '12-6789', 'sequential', 'karak', 4800, 5200, 'active', false, 20, null, 180, null],
-  [9, 4, '50-77777', 'regular', 'irbid', 8500, 9900, 'sold', false, 31, 5, 190, null],
-  [10, 3, '11-1188', 'special', 'amman', 18000, 17500, 'pending', false, 0, null, 0, null],
-  [11, 4, '7-777', 'repeated', 'irbid', 900, 26000, 'pending', false, 0, null, 0, null],
+// [n, seller, code, category, governorate, price, status, featured, ageDays, soldDaysAgo, extra views, price a few days ago]
+const ownedRows: [number, number, string, string, string, number, SeedPlate['status'], boolean, number, number | null, number, number | null][] = [
+  [1, 2, '1-9252', 'special', 'amman', 85000, 'active', true, 21, null, 1150, 80800],
+  [2, 3, '33-441', 'exclusive', 'irbid', 15000, 'active', false, 10, null, 215, null],
+  [3, 2, '80-4000', 'special', 'amman', 9500, 'active', false, 12, null, 430, 9550],
+  [4, 3, '11-318', 'repeated', 'zarqa', 22000, 'active', false, 2, null, 760, 20300],
+  [5, 4, '11-98881', 'special', 'aqaba', 11200, 'active', false, 14, null, 420, null],
+  [6, 4, '15-51552', 'repeated', 'balqa', 14000, 'active', false, 16, null, 650, null],
+  [7, 2, '20-12345', 'sequential', 'amman', 18000, 'active', false, 18, null, 490, null],
+  [8, 3, '12-6789', 'sequential', 'karak', 4800, 'active', false, 20, null, 180, null],
+  [9, 4, '50-77777', 'regular', 'irbid', 8500, 'sold', false, 31, 5, 190, null],
+  [10, 3, '11-1188', 'special', 'amman', 18000, 'pending', false, 0, null, 0, null],
+  [11, 4, '7-777', 'repeated', 'irbid', 900, 'pending', false, 0, null, 0, null],
 ]
-const ownedPlates: SeedPlate[] = ownedRows.map(([n, seller, code, category, governorate, price, marketValue, status, featured, ageDays, soldDaysAgo, extraViews, previousPrice]) => ({
-  id: O(n), sellerId: U(seller), ownership: 'owned', code, category, governorate, price, marketValue, status, featured, ageDays, soldDaysAgo, extraViews,
-  previousPrice: previousPrice ?? undefined, risky: n === 11,
+const ownedPlates: SeedPlate[] = ownedRows.map(([n, seller, code, category, governorate, price, status, featured, ageDays, soldDaysAgo, extraViews, previousPrice]) => ({
+  id: O(n), sellerId: U(seller), ownership: 'owned', code, category, governorate, price, marketValue: null, status, featured, ageDays, soldDaysAgo, extraViews,
+  previousPrice: previousPrice ?? undefined,
 }))
 
-// More owned plates, split between Laith, Sara and Yazan. Only asking prices are known, so no market value.
+// More owned plates, split between Laith, Sara and Yazan. Only asking prices are known; the price model fills in the market value.
 const adPlates: SeedPlate[] = (
   JSON.parse(readFileSync(new URL('./data/owned-plates.json', import.meta.url), 'utf8')) as {
     n: number; seller: number; code: string; category: string; governorate: string; price: number; ageDays: number; extraViews: number
@@ -175,20 +175,18 @@ async function seedDatabase() {
       const dvld = p.ownership === 'dvld'
       await query(
         `insert into plates (id, seller_id, code, category, governorate, price, estimated_value, status, featured, ownership,
-                             owner_name, owner_national_id, risk_score, risk_flags,
+                             owner_name, owner_national_id,
                              published_at, sold_at, reviewed_at, created_at)
          values ($1, $2, $3, $4::plate_category, $5::governorate, $6, $7, $8::listing_status, $9, $10,
-                 $11, $12, $13, $14,
-                 case when $8::listing_status <> 'pending' then now() - make_interval(days => $15) + interval '1 day' end,
-                 case when $16::int is not null then now() - make_interval(days => $16::int) end,
-                 case when $8::listing_status <> 'pending' then now() - make_interval(days => $15) + interval '1 day' end,
-                 now() - make_interval(days => $15) - interval '1 hour')
+                 $11, $12,
+                 case when $8::listing_status <> 'pending' then now() - make_interval(days => $13) + interval '1 day' end,
+                 case when $14::int is not null then now() - make_interval(days => $14::int) end,
+                 case when $8::listing_status <> 'pending' then now() - make_interval(days => $13) + interval '1 day' end,
+                 now() - make_interval(days => $13) - interval '1 hour')
          on conflict (id) do nothing`,
         [p.id, p.sellerId, p.code, p.category, p.governorate, p.price, p.marketValue, p.status, p.featured, p.ownership,
          dvld ? 'DVLD' : users.find((u) => u.id === p.sellerId)!.name,
          dvld ? '0000000000' : `99${p.id.slice(-8)}`,
-         dvld ? 0 : p.risky ? 90 : 12,
-         p.risky ? ['price_far_below_market', 'price_below_estimate'] : [],
          p.ageDays, p.soldDaysAgo],
         db,
       )
@@ -288,7 +286,7 @@ async function seedDatabase() {
            ($3, $6, $7, 'duplicate', $10, 'review', now() - interval '4 hours'),
            ($5, $8, $1, 'incorrect_details', $11, 'closed', now() - interval '1 day')`,
         [U(3), suspiciousPlate.id, U(4), U(5), U(6), chatPlate.id, U(2), reportedPlate.id,
-         `Plate ${suspiciousPlate.code} is listed for ${jd(suspiciousPlate.price)} JD, far below its market value of ${jd(suspiciousPlate.marketValue!)} JD`,
+         `Plate ${suspiciousPlate.code} is listed for ${jd(suspiciousPlate.price)} JD, far below similar plates`,
          `I saw the same plate ${chatPlate.code} posted on another site`,
          `The governorate for plate ${reportedPlate.code} looks wrong`],
         db,
@@ -318,5 +316,7 @@ await createAuthUsers()
 await ensureDvldAccount()
 console.log('Adding demo data...')
 await seedDatabase()
+console.log('Calculating market values and risk scores...')
+await updateMarketValues()
 await pool.end()
 console.log(`Done. Sign in with any demo email and the password ${PASSWORD}`)

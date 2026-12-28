@@ -22,7 +22,7 @@ const bool = z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v 
 
 // ---------------------------------------------------------------------------
 // GET /api/plates  Browse and search
-// ?q=123&category=special&governorate=amman&verifiedOnly=true&minPrice=&maxPrice=&status=active|sold|all
+// ?q=123&category=special&governorate=amman&verifiedOnly=true&minPrice=&maxPrice=&maxDigits=&status=active|sold|all
 // &sort=latest|priceHigh|priceLow|popular&page=1&limit=20
 // ---------------------------------------------------------------------------
 platesRouter.get('/', async (req, res) => {
@@ -36,6 +36,7 @@ platesRouter.get('/', async (req, res) => {
       featured: bool.optional(),
       minPrice: z.coerce.number().int().min(0).optional(),
       maxPrice: z.coerce.number().int().min(0).optional(),
+      maxDigits: z.coerce.number().int().min(1).max(5).optional(),
       status: z.enum(['active', 'sold', 'all']).default('all'),
       ownership: z.enum(['owned', 'dvld']).optional(),
       sort: z.enum(['latest', 'priceHigh', 'priceLow', 'popular']).default('latest'),
@@ -59,6 +60,8 @@ platesRouter.get('/', async (req, res) => {
   if (q.featured) where.push('p.featured')
   if (q.minPrice != null) add('p.price >= ?', q.minPrice)
   if (q.maxPrice != null) add('p.price <= ?', q.maxPrice)
+  // Digits after the dash: 88-84 has 2
+  if (q.maxDigits != null) add(`char_length(split_part(p.code, '-', 2)) <= ?`, q.maxDigits)
   if (q.status !== 'all') add('p.status = ?', q.status)
   if (q.ownership) add('p.ownership = ?', q.ownership)
 
@@ -86,12 +89,17 @@ platesRouter.get('/', async (req, res) => {
 
 // ---------------------------------------------------------------------------
 // GET /api/plates/:id  Plate details (+ counts a view for signed-in visitors)
+// :id is the listing id, or the plate number, e.g. /api/plates/7-777
 // ---------------------------------------------------------------------------
 platesRouter.get('/:id', optionalAuth, async (req, res) => {
-  const { id } = parseParams(req, idParam)
+  const key = parseParams(req, z.object({ id: z.union([z.guid(), plateCode], 'Invalid plate') })).id
   const user = req.user
 
-  const plate = await queryOne(`${PLATE_CARD_SELECT} where p.id = $1`, [id])
+  // The same number can have an old sold listing and a new live one: show the live one first
+  const plate = key.length <= 8
+    ? await queryOne(`${PLATE_CARD_SELECT} where p.code = $1 and p.status in ('active', 'sold') order by (p.status = 'active') desc, p.created_at desc limit 1`, [key])
+    : await queryOne(`${PLATE_CARD_SELECT} where p.id = $1`, [key])
+  const id = plate?.id
   const isOwner = plate && user?.id === plate.sellerId
   const isAdmin = user?.role === 'admin'
   if (!plate || (!['active', 'sold'].includes(plate.status) && !isOwner && !isAdmin)) throw notFound('Plate not found')
@@ -122,8 +130,9 @@ platesRouter.get('/:id', optionalAuth, async (req, res) => {
     ),
     query(
       `${PLATE_CARD_SELECT} where ${PUBLIC_PLATE_FILTER} and p.status = 'active' and p.category = $1 and p.id <> $2
-       order by abs(p.price - $3) limit 4`,
-      [plate.category, id, plate.price],
+       order by (length(split_part(p.code, '-', 2)) <> $4), abs(p.price - $3) limit 4`,
+      // plates with the same number of digits first, then the closest price
+      [plate.category, id, plate.price, plate.code.split('-')[1].length],
     ),
     user
       ? queryOne(
@@ -162,7 +171,7 @@ platesRouter.get('/:id', optionalAuth, async (req, res) => {
 
 // ---------------------------------------------------------------------------
 // POST /api/plates  Create a listing (verified sellers; waits for admin approval)
-// multipart/form-data with an optional "ownershipDoc" file, or plain JSON
+// multipart/form-data with the "ownershipDoc" file (PDF or photo). Without it the listing is refused.
 // ---------------------------------------------------------------------------
 platesRouter.post('/', requireAuth, requireVerified, upload.single('ownershipDoc'), async (req, res) => {
   const user = currentUser(req)
@@ -175,9 +184,10 @@ platesRouter.post('/', requireAuth, requireVerified, upload.single('ownershipDoc
       price,
       ownerName: z.string().trim().min(2).max(80),
       ownerNationalId: z.string().trim().regex(/^[0-9]{10}$/, 'National ID must be 10 digits'),
-      estimatedValue: z.coerce.number().int().min(1).max(50_000_000).optional(),
     }),
   )
+
+  if (!req.file) throw badRequest('Upload the ownership document (PDF or photo)')
 
   const pending = await queryOne<{ n: number }>(
     `select count(*)::int as n from plates where seller_id = $1 and status = 'pending'`,
@@ -188,11 +198,11 @@ platesRouter.post('/', requireAuth, requireVerified, upload.single('ownershipDoc
   const taken = await queryOne(`select 1 from plates where code = $1 and status in ('pending', 'active')`, [body.code])
   if (taken) throw conflict('This plate number is already listed')
 
-  const docPath = req.file ? await saveFile(BUCKETS.ownership, user.id, req.file) : null
+  const docPath = await saveFile(BUCKETS.ownership, user.id, req.file)
 
-  // Ask the price model ourselves (the estimate sent by the browser is only a fallback)
+  // Ask the price model ourselves (never trust a price sent by the browser)
   const model = await modelEstimate(body.code)
-  const estimatedValue = model?.fair ?? body.estimatedValue ?? null
+  const estimatedValue = model?.fair ?? null
 
   try {
     const plate = await transaction(async (db) => {
@@ -214,7 +224,7 @@ platesRouter.post('/', requireAuth, requireVerified, upload.single('ownershipDoc
     })
     res.status(201).json({ plate, message: 'Your listing was sent for review' })
   } catch (error) {
-    if (docPath) await deleteFiles(BUCKETS.ownership, [docPath])
+    await deleteFiles(BUCKETS.ownership, [docPath])
     throw error
   }
 })

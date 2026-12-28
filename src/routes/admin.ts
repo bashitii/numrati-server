@@ -33,7 +33,8 @@ adminRouter.get('/dashboard', async (_req, res) => {
        (select count(*)::int from plates where status = 'pending') as "pendingListings",
        (select count(*)::int from plates where status = 'sold') as "soldListings",
        (select count(*)::int from reports where status <> 'closed') as "openReports",
-       (select count(*)::int from reports where status = 'new') as "newReports"`,
+       (select count(*)::int from reports where status = 'new') as "newReports",
+       (select count(*)::int from escrow_payments where status = 'under_review') as "pendingPayments"`,
   )
   const recentActivity = await query(
     `select a.id, a.action, a.target_type as "targetType", a.target_id as "targetId", a.details,

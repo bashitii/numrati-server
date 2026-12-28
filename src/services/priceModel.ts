@@ -1,6 +1,6 @@
 // Numrati's trained price model (a separate Python API, see the "ML for Numrit" project).
 // GET /estimate?plate=10-77777 -> { fair_price_jod, range_jod, reasons, confidence, similar_plates, price_level_pct }
-// If the API is not set or does not answer, this returns null and the rule-based estimate is used.
+// If the API is not set or does not answer, this returns null and the app shows no price.
 import { env } from '../config/env.js'
 
 export interface ModelEstimate {
@@ -34,8 +34,8 @@ export async function modelEstimate(code: string): Promise<ModelEstimate | null>
     const url = `${env.ML_API_URL.replace(/\/$/, '')}/estimate?plate=${encodeURIComponent(code)}`
     const res = await fetch(url, {
       headers: env.ML_API_KEY ? { 'X-API-Key': env.ML_API_KEY } : {},
-      // Never keep the user waiting long for the model
-      signal: AbortSignal.timeout(4000),
+      // The first answer is slow because the model file has to load
+      signal: AbortSignal.timeout(10000),
     })
     if (!res.ok) throw new Error(`price model answered ${res.status}`)
     const data = (await res.json()) as ApiAnswer
@@ -53,7 +53,7 @@ export async function modelEstimate(code: string): Promise<ModelEstimate | null>
     }
   } catch (err) {
     // Log once, not on every request, while the model API is down
-    if (!warned) console.warn('Price model not available, using the rule-based estimate:', err instanceof Error ? err.message : err)
+    if (!warned) console.warn('Price model not available, so no price is shown:', err instanceof Error ? err.message : err)
     warned = true
     return null
   }

@@ -103,9 +103,9 @@ Errors always come back as `{ "error": "message", "details"?: [...] }`.
 - 🔒 `GET /auth/me` · `PATCH /auth/me` `{ fullName?, phone? }` · `POST /auth/change-password` · `POST /auth/logout`
 
 **Plates**
-- `GET /plates?q=&category=&governorate=&ownership=owned|dvld&verifiedOnly=&featured=&minPrice=&maxPrice=&status=active|sold|all&sort=latest|priceHigh|priceLow|popular&page=&limit=` → `{ items, total, hasMore }`
-- `GET /plates/:id`: details, seller, price history, similar plates (counts a view when signed in)
-- 🔒✅ `POST /plates`: JSON or multipart with an optional `ownershipDoc` file. The listing waits for admin approval.
+- `GET /plates?q=&category=&governorate=&ownership=owned|dvld&verifiedOnly=&featured=&minPrice=&maxPrice=&maxDigits=&status=active|sold|all&sort=latest|priceHigh|priceLow|popular&page=&limit=` → `{ items, total, hasMore }`
+- `GET /plates/:id` (the listing id or the plate number, like `7-777`): details, seller, price history, similar plates (counts a view when signed in)
+- 🔒✅ `POST /plates`: multipart with the `ownershipDoc` file (PDF or photo, required). The listing waits for admin approval.
 - 🔒 `PATCH /plates/:id` `{ price?, category?, governorate? }` · `POST /plates/:id/sold` · `DELETE /plates/:id`
 - 🔒 `POST|DELETE /plates/:id/favorite`
 - 🔒 `POST /plates/:id/conversation` → `{ conversationId }`
@@ -128,7 +128,7 @@ The buyer pays through Numrati and the money is held until the plate is transfer
 - `POST /reports` `{ plateId? | reportedUserId?, reason, details? }` · `GET /reports/mine`
 
 **Price estimates**
-- `GET /estimates/traits?code=12-345` · `POST /estimates` `{ code, category, governorate, ...traits }`
+- `GET /estimates/traits?code=12-345` · `POST /estimates` `{ code }`
 - 🔒 `POST /estimates/saved` · `GET /estimates/saved` · `DELETE /estimates/saved/:id`
 
 **Admin** 👑
@@ -145,7 +145,8 @@ Prices come from Numrati's trained price model, a separate Python API (the "ML f
 
 - **Pricing page:** the fair price, the likely range and the reasons come from the model.
 - **New and edited listings:** the server asks the model itself. A price below half of the model's low price adds the `price_far_below_model` risk flag for the admin.
-- **If the model API is not running**, everything still works with the simple rule-based estimate.
+- **If the model API is not running**, the app says the price is not available. It never shows a made-up price.
+- **Market values and risk scores** of listed plates are calculated, never typed. Run `npm run update-market` (with the model running) to refresh them.
 
 ## Sanadak assistant (`POST /api/chat`)
 
@@ -199,7 +200,7 @@ flowchart LR
 - **Selling**: a 4-step listing wizard with an AI-suggested price and an ownership document upload. Listings wait for admin approval.
 - **Buying**: favorites, chat with the seller, purchase requests that the seller can accept or decline.
 - **Notifications** for messages, requests, price changes, approvals and rejections.
-- **Price estimator**: rule-based valuation (the trained model can replace it later without changing the API).
+- **Price estimator**: the trained price model (see "Price model" above).
 - **Seller analytics**: views, interested buyers and requests over 7 days to 1 year.
 - **Fraud protection**: every listing gets a risk score (price vs. market, account age, past rejections), shown to admins first.
 - **Admin panel**: dashboard, ID verification queue, listing review, reports, bans and an audit log of every admin action.

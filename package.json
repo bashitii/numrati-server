@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "seed": "tsx src/scripts/seed.ts",
+    "update-market": "tsx src/scripts/update-market.ts",
     "reset-demo": "tsx src/scripts/reset-demo.ts && tsx src/scripts/seed.ts",
     "import-dvld": "tsx src/scripts/import-dvld.ts"
   },

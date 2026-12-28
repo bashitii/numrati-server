@@ -18,6 +18,12 @@ const phone = z
   .transform((v) => v.replace(/[^0-9+]/g, ''))
   .pipe(z.string().regex(/^\+?[0-9]{8,15}$/, 'Invalid phone number'))
 const fullName = z.string().trim().min(2).max(80)
+const newPassword = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(72)
+  .regex(/[A-Za-z]/, 'Password must have letters and numbers')
+  .regex(/[0-9]/, 'Password must have letters and numbers')
 
 /** Creates the profile row the first time we see a user (role can only be buyer or seller) */
 async function ensureProfile(user: User) {
@@ -60,7 +66,7 @@ authRouter.post('/register', async (req, res) => {
     z.object({
       fullName,
       email: z.string().trim().toLowerCase().email(),
-      password: z.string().min(8, 'Password must be at least 8 characters').max(72),
+      password: newPassword,
       phone: phone.optional(),
       role: z.enum(['buyer', 'seller']).default('buyer'),
     }),
@@ -166,7 +172,7 @@ authRouter.patch('/me', requireAuth, async (req, res) => {
 // POST /api/auth/change-password  { password }
 authRouter.post('/change-password', requireAuth, async (req, res) => {
   const user = currentUser(req)
-  const body = parseBody(req, z.object({ password: z.string().min(8).max(72) }))
+  const body = parseBody(req, z.object({ password: newPassword }))
   const { error } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password: body.password })
   if (error) throw badRequest(error.message)
   res.json({ ok: true })
