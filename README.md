@@ -120,7 +120,7 @@ Errors always come back as `{ "error": "message", "details"?: [...] }`.
 - `GET /verification` · `POST /verification`: multipart `idFront`, `idBack`, `selfie`
 
 **Escrow ("Buy safely")** 🔒
-The buyer pays through Numrati and the money is held until the plate is transferred at DVLD. Phase 1 is a simulation (no real money) and an admin confirms the transfer by hand; phase 2 would confirm it through Sanad / DVLD. Payments still held after 7 days are refunded automatically. Numrati keeps a 2% fee from the seller.
+The buyer pays through Numrati and the money is held until the plate is transferred at DVLD. Phase 1 is a simulation (no real money) and an admin confirms the transfer by hand; phase 2 would confirm it through Sanad / DVLD. Payments still held after 7 days are refunded automatically. The buyer pays a 0.5% fee on top of the price, the seller gets the full price, and a refund gives back the fee too.
 - ✅ `POST /escrow` `{ plateId, paymentMethod: card|cliq }` → `{ id }` (status `held`)
 - `GET /escrow?as=buyer|seller` · `GET /escrow/:id` · `GET /escrow/plate/:plateId` → `{ reserved, mine, escrowId }`
 - `POST /escrow/:id/document`: multipart `document` (+ `note`), buyer or seller → status `under_review`

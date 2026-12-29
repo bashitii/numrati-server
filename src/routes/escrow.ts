@@ -20,7 +20,8 @@ export const escrowAdminRouter = Router()
 escrowRouter.use(requireAuth)
 escrowAdminRouter.use(requireAuth, requireAdmin)
 
-const FEE_PERCENT = 2
+// The buyer pays this fee on top of the price. The seller gets the full price.
+const FEE_PERCENT = 0.5
 const idParam = z.object({ id: z.guid() })
 
 const ESCROW_SELECT = `
@@ -78,11 +79,13 @@ escrowRouter.post('/', async (req, res) => {
     const open = await queryOne(`select 1 from escrow_payments where plate_id = $1 and status in ('held', 'under_review')`, [plate.id], db)
     if (open) throw conflict('Someone already paid for this plate')
 
+    // amount = everything the buyer paid (price + fee), so a refund gives back the fee too
     const fee = Math.round((plate.price * FEE_PERCENT) / 100)
+    const amount = plate.price + fee
     const escrow = await queryOne<{ id: string }>(
       `insert into escrow_payments (plate_id, buyer_id, seller_id, amount, fee, payment_method)
        values ($1, $2, $3, $4, $5, $6) returning id`,
-      [plate.id, user.id, plate.seller_id, plate.price, fee, body.paymentMethod],
+      [plate.id, user.id, plate.seller_id, amount, fee, body.paymentMethod],
       db,
     )
     await notify(
