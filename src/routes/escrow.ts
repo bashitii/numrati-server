@@ -181,12 +181,13 @@ escrowAdminRouter.get('/', async (req, res) => {
   res.json({ items: await Promise.all(rows.map((row) => withDocument(row as any))), totals })
 })
 
-// POST /api/admin/escrow/:id/release | /refund  { note? }
+// POST /api/admin/escrow/:id/release | /refund  { note }  (the note is required to refund)
 escrowAdminRouter.post('/:id/:decision', async (req, res) => {
   const admin = currentUser(req)
   const { id, decision } = parseParams(req, idParam.extend({ decision: z.enum(['release', 'refund']) }))
   const body = parseBody(req, z.object({ note: z.string().trim().max(500).optional() }))
   const release = decision === 'release'
+  if (!release && !body.note) throw badRequest('Please write the reason, the buyer and the seller will see it')
 
   await transaction(async (db) => {
     const escrow = await queryOne(
@@ -205,7 +206,7 @@ escrowAdminRouter.post('/:id/:decision', async (req, res) => {
     }
     const plate = await queryOne<{ code: string }>('select code from plates where id = $1', [escrow.plate_id], db)
     for (const userId of [escrow.buyer_id, escrow.seller_id]) {
-      await notify(userId, 'escrow_update', { escrow_id: id, plate_id: escrow.plate_id, code: plate?.code, status: escrow.status }, db)
+      await notify(userId, 'escrow_update', { escrow_id: id, plate_id: escrow.plate_id, code: plate?.code, status: escrow.status, reason: release ? null : body.note }, db)
     }
     await logAdminAction(admin.id, `escrow_${decision}`, 'escrow', id, { amount: escrow.amount, note: body.note }, db)
   })

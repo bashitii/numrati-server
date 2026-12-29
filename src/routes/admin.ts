@@ -87,12 +87,13 @@ adminRouter.get('/verifications', async (req, res) => {
   res.json({ items })
 })
 
-// POST /api/admin/verifications/:id/approve | /reject  { note? }
+// POST /api/admin/verifications/:id/approve | /reject  { note }  (the note is required to reject)
 adminRouter.post('/verifications/:id/:decision', async (req, res) => {
   const admin = currentUser(req)
   const { id, decision } = parseParams(req, numberParam.extend({ decision: z.enum(['approve', 'reject']) }))
   const body = parseBody(req, z.object({ note }))
   const approve = decision === 'approve'
+  if (!approve && !body.note) throw badRequest('Please write the reason, the user will see it')
 
   await transaction(async (db) => {
     const request = await queryOne(
@@ -201,7 +202,7 @@ adminRouter.get('/listings', async (req, res) => {
   res.json({ items })
 })
 
-// POST /api/admin/listings/:id/approve | reject | suspend | remove | restore  { reason? }
+// POST /api/admin/listings/:id/approve | reject | suspend | remove | restore  { reason }  (required to reject, suspend or remove)
 adminRouter.post('/listings/:id/:action', async (req, res) => {
   const admin = currentUser(req)
   const { id, action } = parseParams(
@@ -209,6 +210,7 @@ adminRouter.post('/listings/:id/:action', async (req, res) => {
     uuidParam.extend({ action: z.enum(['approve', 'reject', 'suspend', 'remove', 'restore', 'feature', 'unfeature']) }),
   )
   const { reason } = parseBody(req, z.object({ reason: note }))
+  if (['reject', 'suspend', 'remove'].includes(action) && !reason) throw badRequest('Please write the reason, the seller will see it')
 
   await transaction(async (db) => {
     const plate = await queryOne('select * from plates where id = $1 for update', [id], db)

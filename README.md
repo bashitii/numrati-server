@@ -124,7 +124,7 @@ The buyer pays through Numrati and the money is held until the plate is transfer
 - ✅ `POST /escrow` `{ plateId, paymentMethod: card|cliq }` → `{ id }` (status `held`)
 - `GET /escrow?as=buyer|seller` · `GET /escrow/:id` · `GET /escrow/plate/:plateId` → `{ reserved, mine, escrowId }`
 - `POST /escrow/:id/document`: multipart `document` (+ `note`), buyer or seller → status `under_review`
-- 👑 `GET /admin/escrow?status=open|held|under_review|released|refunded|all` · `POST /admin/escrow/:id/release|refund` `{ note? }`
+- 👑 `GET /admin/escrow?status=open|held|under_review|released|refunded|all` · `POST /admin/escrow/:id/release|refund` `{ note }` (required to refund)
 - `POST /reports` `{ plateId? | reportedUserId?, reason, details? }` · `GET /reports/mine`
 
 **Price estimates**
@@ -133,9 +133,9 @@ The buyer pays through Numrati and the money is held until the plate is transfer
 
 **Admin** 👑
 - `GET /admin/dashboard` · `GET /admin/activity`
-- `GET /admin/verifications?status=pending` · `POST /admin/verifications/:id/approve|reject` `{ note? }`
+- `GET /admin/verifications?status=pending` · `POST /admin/verifications/:id/approve|reject` `{ note }` (required to reject)
 - `GET /admin/users?search=` · `POST /admin/users/:id/ban|unban` `{ reason? }`
-- `GET /admin/listings?status=pending` (riskiest first) · `POST /admin/listings/:id/approve|reject|suspend|remove|restore|feature|unfeature` `{ reason? }`
+- `GET /admin/listings?status=pending` (riskiest first) · `POST /admin/listings/:id/approve|reject|suspend|remove|restore|feature|unfeature` `{ reason }` (required to reject, suspend or remove)
 - `GET /admin/reports?status=open|new|review|closed` · `PATCH /admin/reports/:id` `{ status, note? }`
 - `GET /admin/dvld?search=&page=` · `POST /admin/dvld` `{ plates: [{ code, price }] }` · `PATCH /admin/dvld/:id` `{ price }` · `POST /admin/dvld/:id/remove`
 
